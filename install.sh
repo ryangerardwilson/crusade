@@ -188,28 +188,16 @@ install_from_binary() {
   write_public_launcher
 }
 
-source_build_version() {
-  local source_path=$1
-  local described=""
-  if command -v git >/dev/null 2>&1 && git -C "$source_path" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    described="$(git -C "$source_path" describe --tags --dirty --always --match 'v[0-9]*' 2>/dev/null || true)"
-    described="${described#v}"
-  fi
-  if [[ -z "$described" ]]; then
-    described="0.0.0"
-  fi
-  printf '%s\n' "$described"
-}
-
 install_from_source() {
   local source_path=$1
-  local build_version
   require_command go
-  build_version="$(source_build_version "$source_path")"
+  # An install is a release of the checked-out commit: c3po version check
+  # refuses a dirty tree, a commit not on its upstream, and an unmoved version.
+  require_command c3po
+  c3po version check --root "$source_path" || die "c3po version check refused this install"
   mkdir -p "$INSTALL_DIR"
-  (cd "$source_path" && go build \
-    -ldflags "-X github.com/ryangerardwilson/crusade/internal/version.Version=${build_version}" \
-    -o "${INSTALL_DIR}/${APP}" ./cmd/crusade)
+  # The binary's version is the internal/version constant, with no commit.
+  (cd "$source_path" && go build -o "${INSTALL_DIR}/${APP}" ./cmd/crusade)
   chmod 755 "${INSTALL_DIR}/${APP}"
   write_public_launcher
 }

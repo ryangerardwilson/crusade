@@ -107,7 +107,7 @@ model repeat_change
 
 ## Release Constraints
 
-- Keep `internal/version.Version` at `0.0.0` in source.
+- Move `internal/version.Version` with `c3po version bump`; a source install prints it as is. Never append a commit, `+`, `-dirty`, or a `git describe` string to the version.
 - Inject the release version with Go ldflags.
 - Release asset name: `crusade-linux-x64.tar.gz`.
 - Installer must accept both old `# Managed by crusade local-bin launcher` and new
